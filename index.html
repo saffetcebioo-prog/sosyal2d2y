@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sosyal Bilgiler - Sınav Modu (50 Soru Tek Tek)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #eef2f9;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 750px;
+            width: 100%;
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        /* header */
+        .quiz-header {
+            background: linear-gradient(135deg, #0b2b44, #1b4a6e);
+            color: white;
+            padding: 20px 24px;
+            text-align: center;
+        }
+        .quiz-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.15);
+            margin-top: 15px;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .question-counter {
+            background: #ffb347;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        /* main card */
+        .question-card {
+            padding: 30px 28px;
+        }
+        .question-text {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #0a2f44;
+            line-height: 1.35;
+            margin-bottom: 30px;
+        }
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0 20px;
+        }
+        .opt-btn {
+            background: #f4f9fe;
+            border: 2px solid #cfe2f0;
+            border-radius: 100px;
+            padding: 14px 20px;
+            font-size: 1.02rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #0f3b5c;
+        }
+        .opt-btn:hover:not(:disabled) {
+            background: #e3f0fc;
+            border-color: #7fa1c2;
+            transform: scale(0.99);
+        }
+        .opt-correct-highlight {
+            background: #b8f0c2 !important;
+            border-color: #2b7a3e !important;
+            color: #144d25;
+        }
+        .opt-wrong-highlight {
+            background: #ffd6d9 !important;
+            border-color: #c7362b !important;
+            color: #8b2c1f;
+            text-decoration: line-through;
+        }
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .feedback-box {
+            background: #fff7e5;
+            border-left: 8px solid #f5a623;
+            padding: 16px 20px;
+            border-radius: 32px;
+            margin: 20px 0 20px;
+            display: none;
+            font-size: 0.95rem;
+        }
+        .feedback-box.show {
+            display: block;
+        }
+        .explanation-text {
+            color: #b45116;
+            font-weight: 500;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .nav-btn {
+            background: #e2e8f2;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            flex: 1;
+            text-align: center;
+            color: #1f4662;
+        }
+        .nav-btn.primary {
+            background: #2c6e9e;
+            color: white;
+        }
+        .nav-btn.primary:hover {
+            background: #1f5379;
+        }
+        .pass-btn {
+            background: #ffb74d;
+            color: #3d2a0f;
+            border: none;
+        }
+        .pass-btn:hover {
+            background: #ffa01e;
+        }
+        .disabled-nav {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .status-badge {
+            display: inline-block;
+            margin-left: 15px;
+            font-size: 0.85rem;
+            background: #eef2fa;
+            padding: 4px 12px;
+            border-radius: 60px;
+            color: #1f6392;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 16px;
+            background: #f8fafd;
+            color: #6a8bad;
+        }
+        @media (max-width: 550px) {
+            .question-card { padding: 20px; }
+            .question-text { font-size: 1.25rem; }
+            .opt-btn { padding: 12px 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h2>📌 Sosyal Bilgiler 6</h2>
+        <p>2. Dönem · 2. Yazılı Hazırlık</p>
+        <div class="score-row">
+            <span>🏆 PUAN: <strong id="totalScore">0</strong></span>
+            <span>✅ Doğru: <span id="correctCount">0</span> &nbsp;| ❌ Yanlış: <span id="wrongCount">0</span></span>
+        </div>
+        <div class="question-counter" id="questionCounter">Soru 1 / 50</div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-area" id="optionsArea"></div>
+        <div class="feedback-box" id="feedbackBox">
+            <div class="explanation-text" id="explanationText"></div>
+        </div>
+        <div class="action-buttons">
+            <button class="nav-btn" id="prevBtn">◀ Önceki Soru</button>
+            <button class="nav-btn pass-btn" id="passBtn">⏩ Geç</button>
+            <button class="nav-btn primary" id="nextBtn">Sonraki Soru ▶</button>
+        </div>
+        <footer>✔ Doğru +2 puan | ❌ Yanlış -1 puan | Geçiş yapabilir, sorular kilidini korur.</footer>
+    </div>
+</div>
+
+<script>
+    // ---------- TÜM 50 SORU ----------
+    const questions = [
+        { text: "Bilgi ve iletişim teknolojilerinin hızlı gelişmesi insan hayatını kolaylaştırırken aşağıdaki hangi soruna da yol açabilir?", options: ["A) İletişimin tamamen kaybolması", "B) Kişisel veri güvenliğinin tehlikeye girmesi", "C) Tarımsal üretimin durması", "D) Maden çeşitliliğinin azalması"], correct: "B", explanation: "Teknoloji hayatı kolaylaştırsa da kişisel veri güvenliği riski doğurur." },
+        { text: "Genel ağda kişisel veriler işlenirken ortaya çıkabilecek en önemli olumsuzluk aşağıdakilerden hangisidir?", options: ["A) Verilerin hızla silinmesi", "B) Veri gizliliğinin sağlanamaması", "C) Verilerin devlet tarafından toplanması", "D) Verilerin yalnızca yetkililerce kullanılması"], correct: "B", explanation: "Kişisel verilerin gizliliğinin sağlanamaması başlıca olumsuzluktur." },
+        { text: "Aşağıdakilerden hangisi dijitalleşmenin olumlu etkilerinden biri değildir?", options: ["A) Bilgiye hızlı erişim", "B) e-Devlet ile zaman tasarrufu", "C) Yüz yüze iletişimin artması", "D) Uzaktan sağlık hizmetlerinin gelişmesi"], correct: "C", explanation: "Dijitalleşme yüz yüze iletişimi azaltabilir, olumlu etki değildir." },
+        { text: "Sosyal medya ve dijital oyunların aşırı kullanımı aşağıdaki hangi olumsuz duruma yol açabilir?", options: ["A) Dikkat dağınıklığı", "B) Ekonomik fırsatların artması", "C) Sağlık hizmetlerinin gelişmesi", "D) Bilgiye erişimin kolaylaşması"], correct: "A", explanation: "Aşırı kullanım dikkat dağınıklığına ve bağımlılığa yol açar." },
+        { text: "Kişinin kendisinden daha güçsüz birine kasti ve saldırganca davranmasına ne ad verilir?", options: ["A) Siber saldırı", "B) Zorbalık", "C) Dolandırıcılık", "D) Veri ihlali"], correct: "B", explanation: "Bu tanım doğrudan 'zorbalık'tır." },
+        { text: "Sanal ortamda hakaret etme, aşağılama, dışlama veya rahatsız etme durumu aşağıdakilerden hangisidir?", options: ["A) Siber zorbalık", "B) Otomasyon", "C) Veri gizliliği", "D) Dijital bağımlılık"], correct: "A", explanation: "Siber zorbalık, dijital araçlarla yapılan rahatsız etmedir." },
+        { text: "Siber zorbalık aşağıdaki ortamların hangisinde gerçekleşebilir?", options: ["A) Yalnızca e-posta", "B) Sadece oyun odaları", "C) Sosyal medya, forumlar, oyunlar ve e-posta", "D) Sadece yüz yüze eğitim ortamları"], correct: "C", explanation: "Siber zorbalık e-posta, sosyal medya, forum, oyun gibi her dijital ortamda olabilir." },
+        { text: "Türkiye’de toprak çeşitliliğinin fazla olması ve farklı iklim tiplerinin görülmesi aşağıdakilerden hangisine doğrudan etki etmiştir?", options: ["A) Sanayinin gelişmesine", "B) Tarım ürün çeşitliliğinin artmasına", "C) Madenlerin azalmasına", "D) Turizmin yaygınlaşmasına"], correct: "B", explanation: "Farklı iklim ve toprak, tarım ürün çeşitliliğini artırır." },
+        { text: "Kütahya ve çevresinde ham maddesi toprak olan hangi ürün üretilmektedir?", options: ["A) İncir", "B) Fındık", "C) Seramik ve porselen", "D) Çay"], correct: "C", explanation: "Kütahya seramik ve porseleniyle ünlüdür." },
+        { text: "Batı Anadolu’da (özellikle Aydın) ticari ürün olarak değerlendirilen iki önemli tarım ürünü hangileridir?", options: ["A) Çay ve fındık", "B) İncir ve üzüm", "C) Turunçgil ve zeytin", "D) Buğday ve arpa"], correct: "B", explanation: "Aydın'da incir ve üzüm ticari ürün olarak öne çıkar." },
+        { text: "Antalya’da üretilen turunçgiller daha çok hangi alanda kullanılır?", options: ["A) Dokuma sanayisi", "B) Maden işleme", "C) Meyve suyu üretimi", "D) Otomotiv sanayisi"], correct: "C", explanation: "Turunçgiller meyve suyu sanayisinde kullanılır." },
+        { text: "Giresun ve çevresinde üretilen ve gıda sanayisinde kullanılan ürün aşağıdakilerden hangisidir?", options: ["A) Çay", "B) İncir", "C) Fındık", "D) Turunçgil"], correct: "C", explanation: "Giresun fındığı meşhurdur." },
+        { text: "Rize ve çevresinde yetiştirilen çay daha çok hangi sektörde değerlendirilmektedir?", options: ["A) Tekstil", "B) Gıda sanayisi", "C) Kimya", "D) Madencilik"], correct: "B", explanation: "Çay gıda sanayisinde işlenir." },
+        { text: "Türkiye’nin su kaynakları aşağıdaki alanların hangisinde kullanılmaz?", options: ["A) İçme suyu", "B) Tarımsal sulama", "C) Enerji üretimi", "D) Uzay araştırmaları"], correct: "D", explanation: "Su kaynakları uzay araştırmalarında doğrudan kullanılmaz." },
+        { text: "Dünya genelinde ticareti yapılan 90 çeşit madenden kaçı Türkiye’de bulunmaktadır?", options: ["A) 90", "B) 28", "C) 77", "D) 10"], correct: "C", explanation: "90 madenden 77'si ülkemizde bulunur." },
+        { text: "Türkiye maden üretimi bakımından dünyada kaçıncı sıradadır?", options: ["A) 10.", "B) 28.", "C) 77.", "D) 90."], correct: "B", explanation: "Maden üretiminde 28. sıradayız." },
+        { text: "Türkiye maden çeşitliliği bakımından dünyada kaçıncı sıradadır?", options: ["A) 10.", "B) 28.", "C) 77.", "D) 90."], correct: "A", explanation: "Maden çeşitliliğinde dünyada 10. sıradayız." },
+        { text: "Belli bir eğitimle kazanılan, sistemli bilgi ve becerilere dayalı, insanlara yararlı mal üretmek veya hizmet vermek için yapılan kurallı işe ne denir?", options: ["A) Sanayi", "B) Meslek", "C) Hizmet", "D) Sektör"], correct: "B", explanation: "Tanım 'meslek' kavramını açıklar." },
+        { text: "Öğretmen, psikolog, doktor, avukat gibi meslekler aşağıdaki sektörlerin hangisinde yer alır?", options: ["A) Sanayi", "B) Tarım", "C) Hizmet", "D) Madencilik"], correct: "C", explanation: "Bu meslekler hizmet sektöründedir." },
+        { text: "Makine mühendisleri aşağıdaki meslek gruplarından hangisine örnektir?", options: ["A) Hizmet sektörü", "B) Sanayiye dayalı meslekler", "C) Tarıma dayalı meslekler", "D) Turizme dayalı meslekler"], correct: "B", explanation: "Makine mühendisliği sanayiye dayalıdır." },
+        { text: "Türkiye’de turizm faaliyetlerinin yaygın olmasının nedeni aşağıdakilerden hangisi değildir?", options: ["A) Yaz mevsiminin uzun sürmesi", "B) Kayak merkezlerinin bulunması", "C) Maden çeşitliliğinin fazla olması", "D) Tarihî varlıkların çok olması"], correct: "C", explanation: "Maden çeşitliliği turizmi değil, madenciliği etkiler." },
+        { text: "Aşağıdakilerden hangisi turizme dayalı bir meslek değildir?", options: ["A) Turist rehberliği", "B) Aşçılık", "C) Marangozluk", "D) Tercümanlık"], correct: "C", explanation: "Marangozluk ormancılık/sanayi mesleğidir." },
+        { text: "Orman mühendislerinin görevleri arasında aşağıdakilerden hangisi bulunmaz?", options: ["A) Ağaçlandırma projeleri geliştirmek", "B) Orman alanlarını belirlemek", "C) Madenlerin işlenmesini sağlamak", "D) Orman dokusunu korumak"], correct: "C", explanation: "Maden işleme maden mühendisliğinin görevidir." },
+        { text: "İhracat uzmanı aşağıdaki meslek gruplarından hangisine örnektir?", options: ["A) Ticarete dayalı meslekler", "B) Ulaşıma dayalı meslekler", "C) Hayvancılığa dayalı meslekler", "D) Sanayiye dayalı meslekler"], correct: "A", explanation: "İhracat ticaret sektörüdür." },
+        { text: "Aşağıdakilerden hangisi hayvancılığa dayalı bir meslek değildir?", options: ["A) Besicilik", "B) Arıcılık", "C) Pilotluk", "D) Balıkçılık"], correct: "C", explanation: "Pilotluk ulaşım sektörüne aittir." },
+        { text: "Ziraat mühendisleri aşağıdaki alanlardan hangisinde çalışır?", options: ["A) Madenlerin tespiti", "B) Uçak tasarımı", "C) Toprak verimliliğini artırma", "D) Otel işletmeciliği"], correct: "C", explanation: "Ziraat mühendisleri toprak verimliliği ve tarımla ilgilenir." },
+        { text: "Türkiye’de maden mühendislerinin görevleri arasında aşağıdakilerden hangisi vardır?", options: ["A) Turistlere rehberlik etmek", "B) Ağaçlandırma yapmak", "C) Madenlerin tespiti ve işlenmesi", "D) Yemek hazırlamak"], correct: "C", explanation: "Maden mühendisleri madenlerin tespiti ve işlenmesini sağlar." },
+        { text: "Bir işin yapılıp sürdürülebilmesi için ihtiyaç duyulan ana paraya ne denir?", options: ["A) Yatırım", "B) Pazarlama", "C) Sermaye", "D) Ürün"], correct: "C", explanation: "Sermaye ana paradır." },
+        { text: "Ürün ve hizmetlerin tanıtılması, müşterilere sunulması ve satışının gerçekleştirilmesi sürecine ne ad verilir?", options: ["A) Yatırım", "B) Pazarlama", "C) Üretim", "D) Finans"], correct: "B", explanation: "Bu süreç pazarlamadır." },
+        { text: "Aşağıdakilerden hangisi yatırım sürecinin hedefidir?", options: ["A) Ürünü tanıtmak", "B) Gelecekte kazanç sağlamak", "C) Müşteri ilgisini çekmek", "D) Hemen satış yapmak"], correct: "B", explanation: "Yatırım gelecekte kazanç hedefler." },
+        { text: "Dijitalleşme ile birlikte ortaya çıkan işsizlik riskinin ana nedeni aşağıdakilerden hangisidir?", options: ["A) İnternetin yaygınlaşması", "B) Otomasyon ve yapay zekâ", "C) Sosyal medya kullanımı", "D) e-Devlet uygulamaları"], correct: "B", explanation: "Otomasyon ve yapay zeka mesleklerin yok olmasına yol açabilir." },
+        { text: "Dijital ortamda doğruluğu kanıtlanmamış bilgilerin hızla yayılması aşağıdaki hangi soruna yol açar?", options: ["A) Bilgiye erişim kolaylığı", "B) Yanlış yönlendirme", "C) Ekonomik fırsatlar", "D) Verimlilik artışı"], correct: "B", explanation: "Yanlış bilgi hızla yayılıp insanları yanlış yönlendirir." },
+        { text: "Aşağıdakilerden hangisi dijitalleşmenin olumlu etkilerinden biri değildir?", options: ["A) Uzaktan çalışma imkânı", "B) Online bankacılık", "C) Sosyal ilişkilerin güçlenmesi", "D) E-ticaretin gelişmesi"], correct: "C", explanation: "Dijitalleşme genelde sosyal ilişkileri zayıflatır." },
+        { text: "Veri gizliliğinin sağlanamaması durumunda aşağıdakilerden hangisi gerçekleşebilir?", options: ["A) Yetkisiz kişiler verilere erişemez", "B) Veriler hukuka aykırı olarak paylaşılabilir", "C) Kişisel veriler daha güvenli hale gelir", "D) Dijital oyunlar yasaklanır"], correct: "B", explanation: "Gizlilik olmazsa veriler hukuka aykırı paylaşılabilir." },
+        { text: "Aşağıdakilerden hangisi toprağın kullanım alanlarından biri değildir?", options: ["A) Tarım", "B) Hayvancılık", "C) Uzay madenciliği", "D) Ormancılık"], correct: "C", explanation: "Uzay madenciliği toprak kullanımı değildir." },
+        { text: "Türkiye’nin üç tarafının denizlerle çevrili olması aşağıdaki ekonomik faaliyetlerden hangisini doğrudan destekler?", options: ["A) Madencilik", "B) Turizm ve deniz ticareti", "C) Makine imalatı", "D) Yazılım geliştirme"], correct: "B", explanation: "Denizler turizm ve ticareti güçlendirir." },
+        { text: "Aşağıdakilerden hangisi ulaşıma dayalı mesleklere örnektir?", options: ["A) Çiftçi", "B) Vatman", "C) Kuaför", "D) Psikolog"], correct: "B", explanation: "Vatman ulaşım mesleğidir." },
+        { text: "Bir ürünün ülke ekonomisine kazandırılması için yatırım ve pazarlama süreçlerine ihtiyaç vardır. Vurgulanan iki temel süreç hangileridir?", options: ["A) Üretim ve tüketim", "B) Yatırım ve pazarlama", "C) Reklam ve dağıtım", "D) Tasarım ve imalat"], correct: "B", explanation: "Yatırım ve pazarlama süreçleri vurgulanmıştır." },
+        { text: "Yatırım yapabilmek için gerekli olan sermaye aşağıdakilerden hangisini ifade eder?", options: ["A) Ürünün tanıtım bütçesi", "B) İşin yapılıp sürdürülebilmesi için gereken ana para", "C) Devlet desteği", "D) İşçi sayısı"], correct: "B", explanation: "Sermaye ana paradır." },
+        { text: "Pazarlama sürecinin temel hedefi aşağıdakilerden hangisidir?", options: ["A) Üretim yapmak", "B) Yatırım toplamak", "C) Satış yapmak ve müşteri ilgisini çekmek", "D) Hammadde temin etmek"], correct: "C", explanation: "Pazarlama satış ve ilgi çekmeyi hedefler." },
+        { text: "Türkiye’de yaz mevsiminin uzun sürmesi ve kayak merkezlerinin bulunması aşağıdakilerden hangisini olumlu etkiler?", options: ["A) Madenciliği", "B) Hayvancılığı", "C) Turizmi", "D) Otomotiv sanayisini"], correct: "C", explanation: "Turizm çeşitliliğini artırır." },
+        { text: "Aşağıdakilerden hangisi dijitalleşmenin olumsuz etkilerinden biri olarak siber zorbalıkla doğrudan ilişkilidir?", options: ["A) Bilgiye hızlı erişim", "B) Kişisel verilerin ifşa edilmesi ve rahatsız edilme", "C) İşsizlik riski", "D) Yanlış bilgi yayılması"], correct: "B", explanation: "Siber zorbalık ifşa ve rahatsız etmeyi içerir." },
+        { text: "Türkiye’nin toprak kaynaklarını kullanarak gerçekleştirdiği ekonomik faaliyetler arasında aşağıdakilerden hangisi yoktur?", options: ["A) Seramik üretimi", "B) Fındık yetiştiriciliği", "C) Rüzgâr enerjisi", "D) Turunçgil meyve suyu üretimi"], correct: "C", explanation: "Rüzgâr enerjisi toprak kaynağı değil, rüzgâr kaynağıdır." },
+        { text: "Su kaynaklarının kullanıldığı ekonomik faaliyetlere aşağıdakilerden hangisi örnek verilemez?", options: ["A) Hidroelektrik enerji üretimi", "B) Balıkçılık", "C) Kömür madenciliği", "D) Tarımsal sulama"], correct: "C", explanation: "Kömür madenciliği su kaynaklarıyla doğrudan ilgili değildir." },
+        { text: "Aşağıdaki mesleklerden hangisi hizmet sektöründe yer almaz?", options: ["A) Bankacı", "B) Maden işçisi", "C) İtfaiyeci", "D) Polis"], correct: "B", explanation: "Maden işçisi sanayi/madencilik sektörü, hizmet değil." },
+        { text: "Siber zorbalık dijital cihazlarda gerçekleşir. Aşağıdaki ortamların hangisi siber zorbalığa örnek gösterilemez?", options: ["A) Yemekhane", "B) Genel ağ siteleri", "C) Sosyal medya", "D) Çevrim içi oyunlar"], correct: "A", explanation: "Yemekhane fiziksel ortamdır." },
+        { text: "Türkiye’nin maden çeşitliliğinin fazla olması aşağıdaki meslek gruplarından hangisinin gelişmesini doğrudan sağlar?", options: ["A) Turizm işletmeciliği", "B) Madenciliğe dayalı meslekler", "C) Ticarete dayalı meslekler", "D) Ulaşıma dayalı meslekler"], correct: "B", explanation: "Maden çeşitliliği madencilik mesleklerini geliştirir." },
+        { text: "Aşağıdakilerden hangisi dijitalleşmenin sağladığı ekonomik fırsatlardan biri değildir?", options: ["A) Uzaktan çalışma", "B) Dijital girişimcilik", "C) E-ticaret", "D) Veri gizliliğinin tamamen kaybolması"], correct: "D", explanation: "Veri gizliliğinin kaybolması tehdittir, fırsat değil." },
+        { text: "Aşağıdakilerden hangisi tarıma dayalı bir meslektir?", options: ["A) Maden mühendisi", "B) Ziraat mühendisi", "C) Pilot", "D) Aşçı"], correct: "B", explanation: "Ziraat mühendisi tarımla ilgilidir." },
+        { text: "Tasarlanan bir ürünün ülke ekonomisine kazandırılması sürecinde aşağıdakilerden hangisi pazarlama aşamasında yapılır?", options: ["A) Hammadde çıkarılması", "B) Ürünün tanıtılması ve satışı", "C) Makine alımı", "D) İşçi eğitimi"], correct: "B", explanation: "Pazarlama tanıtım ve satışı kapsar." }
+    ];
+
+    // state
+    let currentIndex = 0;
+    // her soru için: { selectedLetter: 'B', isCorrect: true/false, isSkipped: false } ya da null (cevaplanmamış)
+    let answersState = new Array(questions.length).fill(null);
+    let totalScore = 0;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+
+    // DOM elements
+    const questionTextEl = document.getElementById("questionText");
+    const optionsArea = document.getElementById("optionsArea");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const explanationTextEl = document.getElementById("explanationText");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const passBtn = document.getElementById("passBtn");
+    const totalScoreSpan = document.getElementById("totalScore");
+    const correctCountSpan = document.getElementById("correctCount");
+    const wrongCountSpan = document.getElementById("wrongCount");
+    const questionCounterSpan = document.getElementById("questionCounter");
+
+    function updateStatsUI() {
+        totalScoreSpan.innerText = totalScore;
+        correctCountSpan.innerText = totalCorrect;
+        wrongCountSpan.innerText = totalWrong;
+    }
+
+    function recalcAllStats() {
+        let newScore = 0, corr = 0, wr = 0;
+        for (let i = 0; i < answersState.length; i++) {
+            const ans = answersState[i];
+            if (ans && ans.isCorrect === true) {
+                newScore += 2;
+                corr++;
+            } else if (ans && ans.isCorrect === false) {
+                newScore -= 1;
+                wr++;
+            }
+        }
+        totalScore = newScore;
+        totalCorrect = corr;
+        totalWrong = wr;
+        updateStatsUI();
+    }
+
+    // cevap verme fonksiyonu (kullanıcı şık tıkladığında)
+    function answerQuestion(selectedLetter, correctLetter, explanation, idx) {
+        if (answersState[idx] !== null) return; // zaten cevaplanmış veya geçilmiş
+
+        const isCorrect = (selectedLetter === correctLetter);
+        answersState[idx] = { selectedLetter, isCorrect, isSkipped: false };
+
+        // görsel olarak butonları güncelle (disable + renklendirme)
+        const btns = document.querySelectorAll(".opt-btn");
+        btns.forEach(btn => {
+            const btnLetter = btn.getAttribute("data-letter");
+            if (btnLetter === correctLetter) {
+                btn.classList.add("opt-correct-highlight");
+            }
+            if (btnLetter === selectedLetter && !isCorrect) {
+                btn.classList.add("opt-wrong-highlight");
+            } else if (btnLetter === selectedLetter && isCorrect) {
+                btn.classList.add("opt-correct-highlight");
+            }
+            btn.style.pointerEvents = "none";
+        });
+
+        if (!isCorrect) {
+            explanationTextEl.innerText = `❌ Doğru cevap: ${correctLetter} - ${explanation}`;
+            feedbackBox.classList.add("show");
+        } else {
+            feedbackBox.classList.remove("show");
+        }
+        recalcAllStats();
+    }
+
+    function passCurrentQuestion() {
+        if (answersState[currentIndex] !== null) return;
+        // pas geçildi: cevap yok ama görsel kilit + açıklama göster
+        const q = questions[currentIndex];
+        answersState[currentIndex] = { selectedLetter: null, isCorrect: null, isSkipped: true };
+        // butonları devre dışı bırak
+        const btns = document.querySelectorAll(".opt-btn");
+        btns.forEach(btn => { btn.style.pointerEvents = "none"; });
+        explanationTextEl.innerText = `⏩ Bu soruyu geçtiniz. Doğru cevap: ${q.correct} - ${q.explanation}`;
+        feedbackBox.classList.add("show");
+        recalcAllStats();
+    }
+
+    function loadQuestion(index) {
+        const q = questions[index];
+        questionTextEl.innerText = `${index+1}. ${q.text}`;
+        optionsArea.innerHTML = "";
+        // butonları yeniden oluştur
+        q.options.forEach(opt => {
+            const letter = opt.charAt(0);
+            const btn = document.createElement("div");
+            btn.className = "opt-btn";
+            btn.innerText = opt;
+            btn.setAttribute("data-letter", letter);
+            if (answersState[index] !== null) {
+                // eğer bu soru önceden cevaplanmış / pas geçilmişse stili uygula ve disable
+                btn.style.pointerEvents = "none";
+                const ans = answersState[index];
+                if (ans && ans.selectedLetter === letter && ans.isCorrect === false) {
+                    btn.classList.add("opt-wrong-highlight");
+                } else if (letter === q.correct && ans !== null) {
+                    btn.classList.add("opt-correct-highlight");
+                } else if (ans && ans.selectedLetter === letter && ans.isCorrect === true) {
+                    btn.classList.add("opt-correct-highlight");
+                }
+            } else {
+                btn.addEventListener("click", (e) => {
+                    answerQuestion(letter, q.correct, q.explanation, index);
+                });
+            }
+            optionsArea.appendChild(btn);
+        });
+
+        // Feedback güncellemesi
+        const ansState = answersState[index];
+        if (ansState && (ansState.isCorrect === false || ansState.isSkipped === true)) {
+            if (ansState.isSkipped) {
+                explanationTextEl.innerText = `⏩ Geçtiniz. Doğru cevap: ${q.correct} - ${q.explanation}`;
+            } else if (ansState.isCorrect === false) {
+                explanationTextEl.innerText = `❌ Doğru cevap: ${q.correct} - ${q.explanation}`;
+            }
+            feedbackBox.classList.add("show");
+        } else if (ansState && ansState.isCorrect === true) {
+            feedbackBox.classList.remove("show");
+        } else {
+            feedbackBox.classList.remove("show");
+        }
+
+        questionCounterSpan.innerText = `Soru ${index+1} / ${questions.length}`;
+        // önceki/sonraki buton durumu
+        prevBtn.classList.toggle("disabled-nav", index === 0);
+        nextBtn.classList.toggle("disabled-nav", index === questions.length-1);
+    }
+
+    // navigation
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            loadQuestion(currentIndex);
+        }
+    }
+    function goNext() {
+        if (currentIndex < questions.length-1) {
+            currentIndex++;
+            loadQuestion(currentIndex);
+        }
+    }
+
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+    passBtn.addEventListener("click", () => {
+        if (answersState[currentIndex] === null) {
+            passCurrentQuestion();
+        } else {
+            // zaten cevaplanmışsa geç butonu etkisiz olabilir ama kullanıcıya uyarı mesajı ekleyelim
+            explanationTextEl.innerText = "⚠️ Bu soruyu zaten cevapladınız veya geçtiniz!";
+            feedbackBox.classList.add("show");
+            setTimeout(() => {
+                if(answersState[currentIndex] && answersState[currentIndex].isCorrect === undefined) {}
+                else if(answersState[currentIndex] === null) {}
+                else feedbackBox.classList.remove("show");
+            }, 1200);
+        }
+    });
+
+    // ilk soruyu yükle
+    loadQuestion(0);
+    recalcAllStats();
+</script>
+</body>
+</html>
